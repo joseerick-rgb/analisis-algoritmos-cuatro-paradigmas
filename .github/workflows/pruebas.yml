@@ -1,0 +1,33 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Compilar
+        working-directory: codigo
+        run: javac -encoding UTF-8 -d out *.java
+
+      - name: Ejecutar las pruebas
+        working-directory: codigo
+        run: java -Dstdout.encoding=UTF-8 -cp out Pruebas
+
+      - name: Ejecutar los ejemplos
+        working-directory: codigo
+        run: |
+          for c in Kadane ExponenciacionRapida MochilaFraccionaria BFS; do
+            echo "== $c"
+            java -Dstdout.encoding=UTF-8 -cp out "$c"
+          done

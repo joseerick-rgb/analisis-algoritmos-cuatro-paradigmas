@@ -1,0 +1,7 @@
+out/
+*.class
+codigo/resultados.csv
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

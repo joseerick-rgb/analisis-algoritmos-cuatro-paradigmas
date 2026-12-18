@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositivas · Cuatro algoritmos, cuatro paradigmas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+html,body{margin:0;background:#0E1830;color:#F7F5EF;font-family:Inter,Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:#14213D;border-bottom:3px solid #E09F3E}
+.bar b{font-family:"Space Grotesk",Arial,sans-serif;font-size:17px;margin-right:auto}
+.bar a,.bar button{font:600 14px Inter,Arial,sans-serif;color:#14213D;background:#E09F3E;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}
+.bar a.ghost{background:transparent;color:#F7F5EF;border:1.5px solid #F7F5EF}
+.list{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;gap:22px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);background:#F7F5EF}
+.frame > section.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.num{font-size:13px;color:#9FB0CC;margin:-14px 4px 0;text-align:right}
+section.slide aside{display:none}
+body.present{overflow:hidden;background:#000}
+body.present .bar,body.present .num{display:none}
+body.present .list{max-width:none;margin:0;padding:0;display:block}
+body.present .frame{display:none;position:fixed;inset:0;margin:auto;border-radius:0;box-shadow:none;width:min(100vw,177.78vh);height:auto}
+body.present .frame.on{display:block}
+.hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font-size:12px;color:#9FB0CC;display:none}
+body.present .hint{display:block}
+body { font-family: 'Inter', Arial, sans-serif; } section.slide { padding: 128px; background: #F7F5EF; color: #14213D; display: flex; flex-direction: column; box-sizing: border-box; } section.slide.dark { background: #14213D; color: #F7F5EF; } section.slide.alt { background: #EDE8DC; }
+
+/* Encabezados comunes */
+.eyebrow { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #A8650F; margin: 0 0 20px 0; } section.slide.dark .eyebrow { color: #E09F3E; }
+.t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; color: #14213D; margin: 0 0 40px 0; } section.slide.dark .t { color: #F7F5EF; }
+.label { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A8650F; margin: 0; } section.slide.dark .label { color: #E09F3E; }
+.lead { font-size: 30px; line-height: 1.45; color: #4A5568; margin: 0; } section.slide.dark .lead { color: #C9D3E3; }
+.strong { color: #14213D; font-weight: 700; }
+.strong-d { color: #F7F5EF; font-weight: 700; }
+
+/* Portada */
+.cover-title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 112px; font-weight: 700; line-height: 1.05; color: #F7F5EF; margin: 0 0 32px 0; }
+.cover-sub { font-size: 40px; line-height: 1.3; color: #C9D3E3; margin: 0; }
+.spacer { flex: 1; }
+.tags { display: flex; gap: 16px; margin: 0 0 40px 0; }
+.tag { font-size: 24px; font-weight: 600; color: #E09F3E; border: 2px solid #E09F3E; border-radius: 40px; padding: 12px 28px; margin: 0; }
+.cover-foot { font-size: 24px; color: #C9D3E3; margin: 0; }
+.cover-name { font-size: 30px; font-weight: 600; color: #F7F5EF; margin: 0 0 12px 0; }
+
+/* Agenda */
+.agenda-row { display: grid; grid-template-columns: 120px 580px 440px 1fr; align-items: center; padding: 48px 0; border-top: 2px solid #D9D2C1; }
+.agenda-last { border-bottom: 2px solid #D9D2C1; }
+.a-num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 700; color: #A8650F; margin: 0; }
+.a-name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 700; color: #14213D; margin: 0; }
+.a-par { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #4A5568; margin: 0; }
+.a-cx { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; color: #14213D; margin: 0; }
+
+/* Diapositivas de idea */
+.bignum { position: absolute; left: 128px; bottom: 56px; width: 520px; text-align: left; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 280px; font-weight: 700; line-height: 1; color: #1E2E50; margin: 0; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 28px; }
+.idea { background: #1F2F52; border-radius: 20px; padding: 48px; display: flex; flex-direction: column; gap: 24px; animation: rise 600ms ease-out both; animation-delay: 200ms; }
+.formula { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; font-weight: 700; background: #E09F3E; color: #14213D; border-radius: 12px; padding: 20px 28px; margin: 0; }
+.idea-text { font-size: 30px; line-height: 1.45; color: #C9D3E3; margin: 0; }
+
+/* Tablas */
+.tt { width: 100%; font-size: 30px; color: #14213D; background: #FFFDF8; margin: 0; }
+.tt-s { width: 100%; font-size: 24px; color: #14213D; background: #FFFDF8; margin: 0; }
+.h { background: #14213D; color: #F7F5EF; }
+.hl { background: #F3D9A8; font-weight: 700; }
+.total { font-weight: 700; background: #EDE8DC; }
+.result { font-size: 30px; line-height: 1.4; background: #14213D; color: #F7F5EF; border-radius: 12px; padding: 24px 32px; margin: 36px 0 0 0; }
+.note-line { font-size: 30px; line-height: 1.45; color: #4A5568; margin: 28px 0 0 0; }
+
+/* Mochila */
+.mgrid { display: grid; grid-template-columns: 1100px 1fr; gap: 64px; align-items: start; }
+.note { background: #EDE8DC; border-left: 8px solid #A8650F; border-radius: 12px; padding: 32px 36px; display: flex; flex-direction: column; gap: 16px; }
+.note-text { font-size: 30px; line-height: 1.45; color: #14213D; margin: 0; }
+.bar-label { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #4A5568; margin: 40px 0 16px 0; }
+.bar { display: flex; height: 80px; border-radius: 12px; overflow: hidden; }
+.seg { display: flex; align-items: center; justify-content: center; }
+.seg-a { width: 20%; background: #14213D; }
+.seg-b { width: 40%; background: #3D5A80; }
+.seg-c { width: 40%; background: #E09F3E; }
+.seg-txt { font-size: 24px; font-weight: 700; color: #F7F5EF; margin: 0; }
+.seg-txt-d { font-size: 24px; font-weight: 700; color: #14213D; margin: 0; }
+
+/* BFS */
+.bgrid { display: grid; grid-template-columns: 800px 1fr; gap: 64px; align-items: start; }
+.graph { position: relative; width: 800px; height: 560px; }
+.node { position: absolute; width: 88px; text-align: center; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 700; line-height: 1.4; margin: 0; }
+.node-l { color: #F7F5EF; }
+.node-d { color: #14213D; }
+.lvl { position: absolute; left: 680px; width: 120px; font-size: 24px; font-weight: 700; color: #4A5568; margin: 0; }
+
+/* Código */
+.codegrid { display: grid; grid-template-columns: 980px 1fr; gap: 64px; align-items: start; }
+.code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; line-height: 1.35; background: #14213D; color: #F7F5EF; border-radius: 16px; padding: 36px 44px; margin: 0; }
+.side { display: flex; flex-direction: column; gap: 40px; }
+.cxbox { display: flex; flex-direction: column; gap: 8px; }
+.cxbig { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; color: #14213D; margin: 0; }
+.cxsub { font-size: 24px; line-height: 1.45; color: #4A5568; margin: 0; }
+.uses { font-size: 30px; line-height: 1.4; color: #4A5568; margin: 12px 0 0 0; padding-left: 36px; }
+.uses li { margin: 0 0 12px 0; }
+
+/* Cierre */
+.takes { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.take { background: #1F2F52; border-radius: 16px; padding: 40px; display: flex; flex-direction: column; gap: 12px; animation: rise 600ms ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.take-name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 700; color: #E09F3E; margin: 0; }
+.take-text { font-size: 30px; line-height: 1.45; color: #C9D3E3; margin: 0; }
+.ask { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; color: #F7F5EF; margin: 0; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0px); } }
+
+section.slide table{border-collapse:collapse;table-layout:fixed}
+section.slide th,section.slide td{padding:.35em .6em;text-align:left;border-bottom:1px solid #D9D2C1;vertical-align:top}
+section.slide th{font-weight:600}
+
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Cuatro algoritmos, cuatro paradigmas · Diapositivas</b>
+  <button id="go">▶ Presentar</button>
+  <a href="Diapositivas_Cuatro_Algoritmos.pdf" download>Descargar PDF</a>
+  <a class="ghost" href="index.html">Página interactiva</a>
+</div>
+<div class="list" id="list"></div>
+<div class="hint">← → para avanzar · Esc para salir</div>
+<template id="src">
+<section id="cover" lang="es" class="slide dark" data-transition="fade">
+<p class="eyebrow">Análisis de Algoritmos · SI3337</p>
+<h1 class="cover-title">Cuatro algoritmos,<br>cuatro paradigmas</h1>
+<p class="cover-sub">Kadane · Exponenciación rápida · Mochila fraccionaria · BFS</p>
+<div class="spacer"></div>
+<div class="tags">
+<p class="tag">Programación dinámica</p>
+<p class="tag">Divide y vencerás</p>
+<p class="tag">Voraz</p>
+<p class="tag">Grafos</p>
+</div>
+<p class="cover-name">Expositor: Infante Gonzales José Erick Alfonso</p>
+<p class="cover-foot">Universidad Nacional de Piura · Ingeniería Informática</p>
+<aside>Buenos días. Hoy vamos a presentar cuatro algoritmos sencillos pero muy usados. Cada uno representa un paradigma distinto del curso: programación dinámica, divide y vencerás, algoritmos voraces y exploración de grafos.</aside>
+</section>
+<section id="agenda" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">Agenda</p>
+<h2 class="t">Qué vamos a ver</h2>
+<div class="agenda-row">
+<p class="a-num">01</p>
+<p class="a-name">Algoritmo de Kadane</p>
+<p class="a-par">Programación dinámica</p>
+<p class="a-cx">O(n)</p>
+</div>
+<div class="agenda-row">
+<p class="a-num">02</p>
+<p class="a-name">Exponenciación rápida</p>
+<p class="a-par">Divide y vencerás</p>
+<p class="a-cx">O(log e)</p>
+</div>
+<div class="agenda-row">
+<p class="a-num">03</p>
+<p class="a-name">Mochila fraccionaria</p>
+<p class="a-par">Algoritmo voraz</p>
+<p class="a-cx">O(n log n)</p>
+</div>
+<div class="agenda-row agenda-last">
+<p class="a-num">04</p>
+<p class="a-name">Búsqueda en anchura (BFS)</p>
+<p class="a-par">Exploración de grafos</p>
+<p class="a-cx">O(V + E)</p>
+</div>
+<aside>De cada algoritmo veremos tres cosas: el problema que resuelve y su idea clave, un ejemplo paso a paso, y el código con su complejidad y usos reales. Al final los comparamos lado a lado.</aside>
+</section>
+<section id="kadane-idea" lang="es" class="slide dark" data-transition="fade">
+<p class="bignum">01</p>
+<p class="eyebrow">01 · Programación dinámica</p>
+<h2 class="t">Algoritmo de Kadane</h2>
+<div class="split">
+<div class="col">
+<p class="label">El problema</p>
+<p class="lead">Dado un arreglo de enteros (positivos y negativos), encontrar el <span class="strong-d">subarreglo contiguo</span> cuya suma sea la más grande.</p>
+<p class="lead">Ejemplo: en [−2, 1, −3, 4, −1, 2, 1, −5, 4] la mejor suma es <span class="strong-d">6</span>.</p>
+</div>
+<div class="idea">
+<p class="label">La idea clave</p>
+<p class="formula">curr = max(a[i], curr + a[i])</p>
+<p class="formula">best = max(best, curr)</p>
+<p class="idea-text">En cada posición decido: ¿sigo con la racha que traigo o empiezo de nuevo aquí? Si lo acumulado ya es negativo, conviene reiniciar.</p>
+</div>
+</div>
+<aside>Kadane resuelve el problema del subarreglo de suma máxima. La versión ingenua prueba todos los subarreglos posibles, lo que cuesta O(n²). Kadane lo hace en una sola pasada guardando dos valores: curr, la mejor suma que termina en la posición actual, y best, la mejor suma vista hasta ahora. Es programación dinámica porque cada curr se calcula reutilizando el curr anterior.</aside>
+</section>
+<section id="kadane-ejemplo" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">01 · Kadane · Ejemplo</p>
+<h2 class="t">Ejemplo paso a paso</h2>
+<p class="lead">Arreglo: a = [−2, 1, −3, 4, −1, 2, 1, −5, 4]. Empezamos con curr = best = a[0] = −2.</p>
+<div style="margin-top:32px">
+<table class="tt">
+<tr class="h"><th style="width:19%">i</th><th style="text-align:center">0</th><th style="text-align:center">1</th><th style="text-align:center">2</th><th style="text-align:center">3</th><th style="text-align:center">4</th><th style="text-align:center">5</th><th style="text-align:center">6</th><th style="text-align:center">7</th><th style="text-align:center">8</th></tr>
+<tr><td><b>a[i]</b></td><td>−2</td><td>1</td><td>−3</td><td class="hl">4</td><td class="hl">−1</td><td class="hl">2</td><td class="hl">1</td><td>−5</td><td>4</td></tr>
+<tr><td><b>curr</b></td><td>−2</td><td>1</td><td>−2</td><td>4</td><td>3</td><td>5</td><td>6</td><td>1</td><td>5</td></tr>
+<tr><td><b>best</b></td><td>−2</td><td>1</td><td>1</td><td>4</td><td>4</td><td>5</td><td class="hl">6</td><td>6</td><td>6</td></tr>
+</table>
+</div>
+<p class="result">Resultado: suma máxima = <b>6</b>, con el subarreglo [4, −1, 2, 1] (posiciones 3 a 6, resaltadas).</p>
+<p class="note-line">Fíjate en i = 3: curr venía en −2, así que max(4, −2 + 4) = 4 y la racha se reinicia en el 4.</p>
+<aside>Recorremos el arreglo una vez. En i = 1, curr pasa a 1 porque empezar en 1 es mejor que −2 + 1. En i = 3 pasa lo mismo: reiniciamos en 4. Desde ahí la racha crece hasta 6 en la posición 6. Después, aunque llega un −5, best ya guardó el 6, que es la respuesta.</aside>
+</section>
+<section id="kadane-codigo" lang="es" class="slide alt" data-transition="fade">
+<p class="eyebrow">01 · Kadane · Implementación</p>
+<h2 class="t">Código en Java y complejidad</h2>
+<div class="codegrid">
+<pre class="code">int kadane(int[] a) {
+    int curr = a[0];
+    int best = a[0];
+    for (int i = 1; i &lt; a.length; i++) {
+        curr = Math.max(a[i], curr + a[i]);
+        best = Math.max(best, curr);
+    }
+    return best;
+}</pre>
+<div class="side">
+<div class="cxbox">
+<p class="label">Complejidad</p>
+<p class="cxbig">O(n)</p>
+<p class="cxsub">Tiempo lineal y O(1) de espacio extra. Probar todos los subarreglos costaría O(n²).</p>
+</div>
+<div>
+<p class="label">Dónde se usa</p>
+<ul class="uses">
+<li>Mejor racha de ganancias en finanzas</li>
+<li>Detección de picos en señales</li>
+<li>Ventanas de tiempo de mayor impacto</li>
+</ul>
+</div>
+</div>
+</div>
+<aside>El código cabe en ocho líneas: un solo bucle for y dos variables. Por eso es O(n) en tiempo y O(1) en espacio. Ejemplos reales: encontrar el periodo con mayor ganancia acumulada en una serie de precios o detectar el tramo de mayor intensidad en una señal.</aside>
+</section>
+<section id="exp-idea" lang="es" class="slide dark" data-transition="fade">
+<p class="bignum">02</p>
+<p class="eyebrow">02 · Divide y vencerás</p>
+<h2 class="t">Exponenciación rápida</h2>
+<div class="split">
+<div class="col">
+<p class="label">El problema</p>
+<p class="lead">Calcular a^e (por ejemplo 3^13, o 7^1000 mod m) con la <span class="strong-d">menor cantidad de multiplicaciones</span> posible.</p>
+<p class="lead">La forma ingenua multiplica a por sí misma e − 1 veces: O(e).</p>
+</div>
+<div class="idea">
+<p class="label">La idea clave</p>
+<p class="formula">e par:   a^e = (a^(e/2))²</p>
+<p class="formula">e impar: a^e = a · a^(e−1)</p>
+<p class="idea-text">Cada paso parte el exponente a la mitad, así que bastan O(log e) multiplicaciones en lugar de e − 1.</p>
+</div>
+</div>
+<aside>La exponenciación rápida es un ejemplo clásico de divide y vencerás. Si el exponente es par, calculamos la mitad de la potencia y la elevamos al cuadrado. Si es impar, separamos una a. Como el exponente se divide entre 2 en cada paso, la recurrencia es T(e) = T(e/2) + O(1), que da O(log e).</aside>
+</section>
+<section id="exp-ejemplo" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">02 · Exponenciación rápida · Ejemplo</p>
+<h2 class="t">Ejemplo: calcular 3^13</h2>
+<p class="lead">13 en binario es 1101. Empezamos con r = 1 (resultado), a = 3 (base) y e = 13.</p>
+<div style="margin-top:32px">
+<table class="tt">
+<tr class="h"><th style="width:10%">Paso</th><th style="width:10%">e</th><th style="width:16%">¿Impar?</th><th style="width:34%">r (resultado)</th><th style="width:18%">a (base)</th><th style="width:12%">Nuevo e</th></tr>
+<tr><td>1</td><td>13</td><td>Sí</td><td>1 · 3 = 3</td><td>3² = 9</td><td>6</td></tr>
+<tr><td>2</td><td>6</td><td>No</td><td>3 (no cambia)</td><td>9² = 81</td><td>3</td></tr>
+<tr><td>3</td><td>3</td><td>Sí</td><td>3 · 81 = 243</td><td>81² = 6&#160;561</td><td>1</td></tr>
+<tr><td>4</td><td>1</td><td>Sí</td><td class="hl">243 · 6&#160;561 = 1&#160;594&#160;323</td><td>(ya no se usa)</td><td>0</td></tr>
+</table>
+</div>
+<p class="result">3^13 = <b>1&#160;594&#160;323</b> en solo 4 vueltas del bucle (7 multiplicaciones), frente a 12 del método ingenuo.</p>
+<p class="note-line">Con e = 1000 la diferencia crece: unas 10 vueltas en lugar de 999 multiplicaciones.</p>
+<aside>Cuando e es impar, multiplicamos el resultado por la base actual; esos pasos coinciden con los bits en 1 del exponente. En cada vuelta la base se eleva al cuadrado y el exponente se divide entre 2. Para exponentes grandes, como los de criptografía, la diferencia entre O(e) y O(log e) es enorme.</aside>
+</section>
+<section id="exp-codigo" lang="es" class="slide alt" data-transition="fade">
+<p class="eyebrow">02 · Exponenciación rápida · Implementación</p>
+<h2 class="t">Código en Java y complejidad</h2>
+<div class="codegrid">
+<pre class="code">long potencia(long a, long e) {
+    long r = 1;
+    while (e &gt; 0) {
+        if (e % 2 == 1) {
+            r = r * a;   // bit en 1
+        }
+        a = a * a;       // elevar al cuadrado
+        e = e / 2;       // mitad del exponente
+    }
+    return r;
+}</pre>
+<div class="side">
+<div class="cxbox">
+<p class="label">Complejidad</p>
+<p class="cxbig">O(log e)</p>
+<p class="cxsub">Recurrencia T(e) = T(e/2) + O(1). Para números enormes se usa la versión modular: r = (r · a) % m.</p>
+</div>
+<div>
+<p class="label">Dónde se usa</p>
+<ul class="uses">
+<li>Cifrado RSA y Diffie-Hellman</li>
+<li>Firmas digitales y certificados</li>
+<li>Aritmética modular en general</li>
+</ul>
+</div>
+</div>
+</div>
+<aside>El bucle se repite tantas veces como bits tiene el exponente, por eso es O(log e). En criptografía los exponentes tienen cientos de dígitos, así que sin este algoritmo RSA sería impracticable. En esos casos se aplica el módulo después de cada multiplicación para que los números no crezcan.</aside>
+</section>
+<section id="mochila-idea" lang="es" class="slide dark" data-transition="fade">
+<p class="bignum">03</p>
+<p class="eyebrow">03 · Algoritmo voraz</p>
+<h2 class="t">Mochila fraccionaria</h2>
+<div class="split">
+<div class="col">
+<p class="label">El problema</p>
+<p class="lead">Una mochila soporta un peso máximo W. Hay objetos con peso y valor, y se puede llevar <span class="strong-d">una fracción</span> de cualquiera. ¿Qué llevo para obtener el mayor valor?</p>
+<p class="lead">Piensa en arroz, azúcar o arena: se pueden dividir.</p>
+</div>
+<div class="idea">
+<p class="label">La idea clave</p>
+<p class="formula">densidad = valor / peso</p>
+<p class="formula">ordenar de mayor a menor</p>
+<p class="idea-text">Tomo entero lo más valioso por kilo. Cuando el siguiente ya no entra completo, llevo solo la fracción que cabe.</p>
+</div>
+</div>
+<aside>Un algoritmo voraz toma en cada paso la decisión que se ve mejor en ese momento. En la mochila fraccionaria, la mejor decisión local es llevar primero lo que tiene más valor por kilo. Como podemos partir el último objeto, nunca desperdiciamos capacidad, y por eso esta elección local da el óptimo global.</aside>
+</section>
+<section id="mochila-ejemplo" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">03 · Mochila fraccionaria · Ejemplo</p>
+<h2 class="t">Ejemplo con capacidad W = 50 kg</h2>
+<div class="mgrid">
+<table class="tt">
+<tr class="h"><th style="width:13%">Objeto</th><th style="width:15%">Peso</th><th style="width:13%">Valor</th><th style="width:19%">Valor/peso</th><th style="width:24%">Se lleva</th><th style="width:16%">Aporta</th></tr>
+<tr><td>A</td><td>10 kg</td><td>60</td><td>6</td><td>todo (10 kg)</td><td>60</td></tr>
+<tr><td>B</td><td>20 kg</td><td>100</td><td>5</td><td>todo (20 kg)</td><td>100</td></tr>
+<tr><td>C</td><td>30 kg</td><td>120</td><td>4</td><td class="hl">2/3 (20 kg)</td><td>80</td></tr>
+<tr class="total"><td>Total</td><td></td><td></td><td></td><td>50 kg</td><td>240</td></tr>
+</table>
+<div class="note">
+<p class="label">Ojo</p>
+<p class="note-text">Si los objetos no se pueden partir (mochila 0/1), la estrategia voraz falla: elegiría A + B = 160, pero lo óptimo es B + C = 220.</p>
+</div>
+</div>
+<p class="bar-label">Así queda la mochila (50 kg)</p>
+<div class="bar">
+<div class="seg seg-a"><p class="seg-txt">A · 10 kg</p></div>
+<div class="seg seg-b"><p class="seg-txt">B · 20 kg</p></div>
+<div class="seg seg-c"><p class="seg-txt-d">C · 20 de sus 30 kg</p></div>
+</div>
+<aside>Calculamos la densidad: A vale 6 por kilo, B 5 y C 4. Tomamos A completo, luego B completo, y ya llevamos 30 kg. Quedan 20 kg, así que de C llevamos dos tercios, que aportan 80. Total: 240, el máximo posible. Importante: si no se pueden partir los objetos, este método ya no es óptimo y se necesita programación dinámica.</aside>
+</section>
+<section id="mochila-codigo" lang="es" class="slide alt" data-transition="fade">
+<p class="eyebrow">03 · Mochila fraccionaria · Implementación</p>
+<h2 class="t">Código en Java y complejidad</h2>
+<div class="codegrid">
+<pre class="code">double mochila(Item[] items, double W) {
+    // ordenar por valor/peso, mayor primero
+    Arrays.sort(items, porDensidadDesc);
+    double total = 0;
+    for (Item it : items) {
+        if (W == 0) break;
+        double toma = Math.min(it.peso, W);
+        total += toma * it.valor / it.peso;
+        W -= toma;
+    }
+    return total;
+}</pre>
+<div class="side">
+<div class="cxbox">
+<p class="label">Complejidad</p>
+<p class="cxbig">O(n log n)</p>
+<p class="cxsub">El costo lo pone el ordenamiento. El recorrido que llena la mochila es solo O(n).</p>
+</div>
+<div>
+<p class="label">Dónde se usa</p>
+<ul class="uses">
+<li>Reparto de ancho de banda</li>
+<li>Asignación de tiempo de CPU</li>
+<li>Mezcla de insumos en producción</li>
+</ul>
+</div>
+</div>
+</div>
+<aside>El algoritmo tiene dos partes: ordenar los objetos por densidad, que cuesta O(n log n), y recorrerlos una vez tomando todo lo que quepa, que cuesta O(n). Por eso el total es O(n log n). Se usa cuando el recurso es divisible: ancho de banda, tiempo de procesador o materias primas.</aside>
+</section>
+<section id="bfs-idea" lang="es" class="slide dark" data-transition="fade">
+<p class="bignum">04</p>
+<p class="eyebrow">04 · Exploración de grafos</p>
+<h2 class="t">Búsqueda en anchura (BFS)</h2>
+<div class="split">
+<div class="col">
+<p class="label">El problema</p>
+<p class="lead">Recorrer todos los vértices de un grafo desde un origen: primero los vecinos directos, luego los que están a 2 aristas, y así <span class="strong-d">por niveles</span>.</p>
+<p class="lead">En un grafo sin pesos da el camino más corto en número de aristas.</p>
+</div>
+<div class="idea">
+<p class="label">La idea clave</p>
+<p class="formula">u = cola.sacar()</p>
+<p class="formula">encolar vecinos no visitados</p>
+<p class="idea-text">Usa una cola (FIFO): lo primero que entra es lo primero que se procesa. Por eso los vértices salen ordenados por distancia al origen.</p>
+</div>
+</div>
+<aside>BFS explora el grafo como una onda que se expande desde el origen. La clave es la cola: al sacar un vértice, metemos al final a sus vecinos que todavía no visitamos. Así, todos los vértices a distancia 1 se procesan antes que los de distancia 2, y así sucesivamente.</aside>
+</section>
+<section id="bfs-ejemplo" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">04 · BFS · Ejemplo</p>
+<h2 class="t">Ejemplo: BFS desde A</h2>
+<div class="bgrid">
+<div class="graph">
+<svg width="800" height="560" viewBox="0 0 800 560" aria-label="Grafo con vértices A a G: A en el nivel 0; B y C en el nivel 1; D, E y F en el nivel 2; G en el nivel 3">
+<g stroke="#A9B4C6" stroke-width="5">
+<line x1="400" y1="60" x2="220" y2="200"/>
+<line x1="400" y1="60" x2="580" y2="200"/>
+<line x1="220" y1="200" x2="100" y2="350"/>
+<line x1="220" y1="200" x2="320" y2="350"/>
+<line x1="580" y1="200" x2="580" y2="350"/>
+<line x1="320" y1="350" x2="580" y2="350"/>
+<line x1="580" y1="350" x2="580" y2="500"/>
+</g>
+<circle cx="400" cy="60" r="44" fill="#E09F3E"/>
+<circle cx="220" cy="200" r="44" fill="#14213D"/>
+<circle cx="580" cy="200" r="44" fill="#14213D"/>
+<circle cx="100" cy="350" r="44" fill="#3D5A80"/>
+<circle cx="320" cy="350" r="44" fill="#3D5A80"/>
+<circle cx="580" cy="350" r="44" fill="#3D5A80"/>
+<circle cx="580" cy="500" r="44" fill="#8FA3BF"/>
+</svg>
+<p class="node node-d" style="left:356px;top:39px">A</p>
+<p class="node node-l" style="left:176px;top:179px">B</p>
+<p class="node node-l" style="left:536px;top:179px">C</p>
+<p class="node node-l" style="left:56px;top:329px">D</p>
+<p class="node node-l" style="left:276px;top:329px">E</p>
+<p class="node node-l" style="left:536px;top:329px">F</p>
+<p class="node node-d" style="left:536px;top:479px">G</p>
+<p class="lvl" style="top:44px">Nivel 0</p>
+<p class="lvl" style="top:184px">Nivel 1</p>
+<p class="lvl" style="top:334px">Nivel 2</p>
+<p class="lvl" style="top:484px">Nivel 3</p>
+</div>
+<div>
+<table class="tt-s">
+<tr class="h"><th style="width:12%">Paso</th><th style="width:12%">Sale</th><th style="width:40%">Se agregan</th><th style="width:36%">Cola</th></tr>
+<tr><td>1</td><td>A</td><td>B, C</td><td>[B, C]</td></tr>
+<tr><td>2</td><td>B</td><td>D, E</td><td>[C, D, E]</td></tr>
+<tr><td>3</td><td>C</td><td>F</td><td>[D, E, F]</td></tr>
+<tr><td>4</td><td>D</td><td>—</td><td>[E, F]</td></tr>
+<tr><td>5</td><td>E</td><td>— (F ya visitado)</td><td>[F]</td></tr>
+<tr><td>6</td><td>F</td><td>G</td><td>[G]</td></tr>
+<tr><td>7</td><td>G</td><td>—</td><td>vacía, fin</td></tr>
+</table>
+<p class="result">Orden de visita: A → B → C → D → E → F → G</p>
+</div>
+</div>
+<aside>Empezamos con A en la cola. Al sacarlo, agregamos a sus vecinos B y C. Luego sacamos B y agregamos D y E. Al sacar C agregamos F. Cuando procesamos E, F ya estaba marcado como visitado, así que no se repite. Al final, el nivel de cada vértice es su distancia mínima desde A: por ejemplo, G está a 3 aristas.</aside>
+</section>
+<section id="bfs-codigo" lang="es" class="slide alt" data-transition="fade">
+<p class="eyebrow">04 · BFS · Implementación</p>
+<h2 class="t">Código en Java y complejidad</h2>
+<div class="codegrid">
+<pre class="code">void bfs(List&lt;List&lt;Integer&gt;&gt; g, int s) {
+    boolean[] vis = new boolean[g.size()];
+    Queue&lt;Integer&gt; cola = new ArrayDeque&lt;&gt;();
+    vis[s] = true;
+    cola.add(s);
+    while (!cola.isEmpty()) {
+        int u = cola.poll();
+        for (int v : g.get(u)) {
+            if (!vis[v]) {
+                vis[v] = true;
+                cola.add(v);
+            }
+        }
+    }
+}</pre>
+<div class="side">
+<div class="cxbox">
+<p class="label">Complejidad</p>
+<p class="cxbig">O(V + E)</p>
+<p class="cxsub">Cada vértice entra a la cola una sola vez y cada arista se revisa una vez (lista de adyacencia).</p>
+</div>
+<div>
+<p class="label">Dónde se usa</p>
+<ul class="uses">
+<li>Grados de conexión en redes sociales</li>
+<li>Rastreo web por niveles (crawlers)</li>
+<li>Rutas mínimas sin pesos, como laberintos</li>
+</ul>
+</div>
+</div>
+</div>
+<aside>El arreglo vis evita visitar un vértice dos veces. Como cada vértice entra a la cola una vez y recorremos la lista de vecinos de cada uno, el costo total es O(V + E). Ejemplo real: saber si dos personas en una red social son amigos de amigos, o qué páginas están a uno o dos clics de otra.</aside>
+</section>
+<section id="comparacion" lang="es" data-transition="fade" class="slide">
+<p class="eyebrow">Resumen</p>
+<h2 class="t">Los cuatro, lado a lado</h2>
+<table class="tt">
+<tr class="h"><th style="width:22%">Algoritmo</th><th style="width:20%">Paradigma</th><th style="width:16%">Complejidad</th><th style="width:20%">Herramienta clave</th><th style="width:22%">Aplicación real</th></tr>
+<tr><td><b>Kadane</b></td><td>Programación dinámica</td><td>O(n)</td><td>Dos variables: curr y best</td><td>Rachas financieras</td></tr>
+<tr><td><b>Exponenciación rápida</b></td><td>Divide y vencerás</td><td>O(log e)</td><td>Bits del exponente</td><td>Cifrado RSA</td></tr>
+<tr><td><b>Mochila fraccionaria</b></td><td>Voraz</td><td>O(n log n)</td><td>Ordenar por valor/peso</td><td>Reparto de ancho de banda</td></tr>
+<tr><td><b>BFS</b></td><td>Exploración de grafos</td><td>O(V + E)</td><td>Cola FIFO</td><td>Redes sociales y crawlers</td></tr>
+</table>
+<aside>Aquí vemos los cuatro juntos. Cada uno usa un paradigma distinto y todos son eficientes: ninguno pasa de O(n log n) en su caso. Lo interesante es que con ideas sencillas, como guardar dos variables o usar una cola, se logran mejoras muy grandes frente a la fuerza bruta.</aside>
+</section>
+<section id="cierre" lang="es" class="slide dark" data-transition="fade">
+<p class="eyebrow">Para cerrar</p>
+<h2 class="t">Ideas para recordar</h2>
+<div class="takes">
+<div class="take" style="--i:1">
+<p class="take-name">Kadane</p>
+<p class="take-text">Si lo acumulado resta, reinicia la racha.</p>
+</div>
+<div class="take" style="--i:2">
+<p class="take-name">Exponenciación rápida</p>
+<p class="take-text">Eleva al cuadrado y parte el exponente a la mitad.</p>
+</div>
+<div class="take" style="--i:3">
+<p class="take-name">Mochila fraccionaria</p>
+<p class="take-text">Lo más valioso por kilo va primero.</p>
+</div>
+<div class="take" style="--i:4">
+<p class="take-name">BFS</p>
+<p class="take-text">Una cola FIFO recorre el grafo por niveles.</p>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="ask">¿Preguntas?</p>
+<aside>Para terminar, una frase por algoritmo para recordarlos. Muchas gracias por su atención. ¿Tienen alguna pregunta?</aside>
+</section>
+</template>
+<script>
+const list=document.getElementById("list");
+const secs=[...document.getElementById("src").content.querySelectorAll("section.slide")];
+secs.forEach((s,i)=>{const f=document.createElement("div");f.className="frame";f.appendChild(s);list.appendChild(f);
+  const n=document.createElement("div");n.className="num";n.textContent=(i+1)+" / "+secs.length;list.appendChild(n);});
+const frames=[...document.querySelectorAll(".frame")];
+function fit(){frames.forEach(f=>{const s=f.firstElementChild;s.style.transform="scale("+(f.clientWidth/1920)+")";});}
+addEventListener("resize",fit);fit();
+
+document.querySelectorAll('section.slide table').forEach(t=>{const h=t.rows[0];if(!h)return;
+ [...h.cells].forEach((c,i)=>{const a=c.style.textAlign;if(a)[...t.rows].forEach(r=>{if(r.cells[i])r.cells[i].style.textAlign=a})})});
+
+let cur=0;
+function present(on){document.body.classList.toggle("present",on);frames.forEach((f,i)=>f.classList.toggle("on",on&&i===cur));setTimeout(fit,30);}
+function go(i){cur=Math.max(0,Math.min(frames.length-1,i));present(true);}
+document.getElementById("go").onclick=()=>{cur=0;present(true);document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});};
+frames.forEach((f,i)=>f.ondblclick=()=>go(i));
+addEventListener("keydown",e=>{if(!document.body.classList.contains("present"))return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();go(cur+1)}
+  if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();go(cur-1)}
+  if(e.key==="Escape"){present(false)}});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)present(false)});
+addEventListener("click",e=>{if(document.body.classList.contains("present"))go(cur+1)});
+</script>
+</body>
+</html>
