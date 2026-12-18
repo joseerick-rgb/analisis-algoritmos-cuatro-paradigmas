@@ -14,8 +14,8 @@ Se estudian cuatro algoritmos, cada uno de un paradigma de diseño distinto:
 | 3 | Mochila fraccionaria | Voraz | O(n log n) | Ordenar por valor/peso |
 | 4 | Búsqueda en anchura (BFS) | Exploración de grafos | O(V + E) | Cola FIFO, recorrido por niveles |
 
-**Estudiante:** Infante Gonzales José Erick Alfonso
-**Programa:** Ingeniería Informática
+**Estudiante:** Infante Gonzales José Erick Alfonso<br>
+**Programa:** Ingeniería Informática<br>
 **Docente:** Walter Richard Paiva Ayala
 
 ## Enlaces
@@ -26,7 +26,6 @@ Se estudian cuatro algoritmos, cada uno de un paradigma de diseño distinto:
 | Página interactiva | https://joseerick-rgb.github.io/analisis-algoritmos-cuatro-paradigmas/ |
 | Diapositivas (Canva) | https://www.canva.com/d/Ywnyi5c3REsKPLY |
 | Diapositivas (visor y PDF) | https://joseerick-rgb.github.io/analisis-algoritmos-cuatro-paradigmas/diapositivas.html |
-| Guía de estudio (PDF) | https://joseerick-rgb.github.io/analisis-algoritmos-cuatro-paradigmas/Guia_de_estudio_Cuatro_Algoritmos.pdf |
 
 ## Contenido del repositorio
 
@@ -43,7 +42,6 @@ Se estudian cuatro algoritmos, cada uno de un paradigma de diseño distinto:
 │   ├── index.html              Página interactiva
 │   ├── diapositivas.html       Visor de las 16 diapositivas
 │   ├── Diapositivas_Cuatro_Algoritmos.pdf
-│   ├── Guia_de_estudio_Cuatro_Algoritmos.pdf
 │   └── Guion_de_exposicion.pdf
 ├── .github/workflows/pruebas.yml   Ejecuta las pruebas en cada cambio
 ├── LICENSE
